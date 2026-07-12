@@ -1,0 +1,62 @@
+// Prisma Database Schema
+// For Production PostgreSQL:
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  email              String?  @unique
+  walletAddress      String   @unique
+  displayName        String?
+  twitterAccessToken String?
+  createdAt          DateTime @default(now())
+}
+
+model Agent {
+  id             String   @id
+  name           String
+  description    String?
+  category       String
+  pricePerRun    Decimal
+  isPublic       Boolean  @default(true)
+  steps          Json
+  inputs         Json
+  runCount       Int      @default(0)
+  creatorAddress String
+  safeAddress    String?  // Deployed ERC-4337 Safe contract address
+  createdAt      DateTime @default(now())
+
+  @@index([creatorAddress])
+}
+
+model ExecutionRun {
+  id            String   @id
+  workflowId    String
+  inputs        Json
+  outputs       Json
+  paidAmount    Decimal
+  txHash        String
+  callerAddress String
+  createdAt     DateTime @default(now())
+
+  @@index([workflowId])
+}
+
+model Otp {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
